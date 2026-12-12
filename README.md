@@ -20,9 +20,23 @@
 Нужен Python 3.10 или новее. Из корня проекта в терминале:
 
 ```powershell
-python -m src.main --input examples/spec.asm --output output/spec.bin --fields --test
+python -m src.main assemble --input examples/spec.asm --output output/spec.bin --fields --test
 python -m unittest discover -s tests -v
 ```
 
 `--input` задаёт исходник, `--output` задаёт путь для бинарника. `--test` печатает байты, а --fields печатает поля четырёх команд из методички.
 Скрипт `run.sh` принимает те же параметры.
+
+## Копирование массива
+
+Память общая для команд и данных. Машинный код загружается с адреса 0,
+по одному байту на ячейку. Каждая команда занимает 5 адресов. Операции
+с данными обращаются к тем же ячейкам. У незаписанных ячеек значение 0.
+
+```powershell
+python -m src.main assemble --input examples/copy.asm --output output/copy.bin
+python -m src.main run --input output/copy.bin --output output/copy.xml --range 300 302
+```
+
+Команда run принимает бинарный вход, путь к XML и границы дампа включительно.
+В адресах 300–302 должны получиться 15, 32 и 131071.
