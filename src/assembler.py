@@ -5,7 +5,6 @@ import re
 from .instruction import AND, LOAD, READ, WRITE, Instruction
 
 REGISTER = r"r([0-9]+)"
-PASSTHROUGH_REGISTER = r"r(?:[0-9]+)"
 NUMBER = r"(0[xX][0-9a-fA-F]+|[0-9]+)"
 PATTERNS = (
     (LOAD, re.compile(rf"{REGISTER}\s*=\s*{NUMBER}")),
@@ -14,7 +13,7 @@ PATTERNS = (
     (
         AND,
         re.compile(
-            rf"{REGISTER}\s*=\s*({PASSTHROUGH_REGISTER})\s*&\s*{REGISTER}"
+            rf"{REGISTER}\s*=\s*{REGISTER}\s*&\s*{REGISTER}"
         ),
     ),
 )
@@ -36,7 +35,7 @@ def parse_line(line):
             second = parse_number(operands[-1])
             if opcode == LOAD:
                 return Instruction(LOAD, second, first)
-            if opcode == AND and first != int(operands[1][1:]):
+            if opcode == AND and first != int(operands[1]):
                 raise ValueError("Результат И записывается в первый регистр")
             return Instruction(opcode, first, second)
     raise ValueError("Неизвестная команда или неверные операнды")

@@ -1,7 +1,5 @@
 """Единая память команд и данных и выгрузка её содержимого в XML."""
 
-import xml.etree.ElementTree as xml
-
 from .instruction import ADDRESS_BITS
 
 MEMORY_SIZE = 1 << ADDRESS_BITS
@@ -33,20 +31,20 @@ class Memory:
     def fetch(self, address, size):
         """Считывает байты команды из той же памяти, что и данные."""
         try:
-            return bytes(self.read(index) for index in range(
-                address, address + size
-            ))
+            values = (self.read(i) for i in range(address, address + size))
+            return bytes(values)
         except ValueError as error:
             message = "В ячейке команды найдено значение больше байта"
             raise ValueError(message) from error
 
 
 def write_dump(memory, path, start, end):
-    """Записывает содержимое ячеек от start до end включительно."""
-    root = xml.Element("memory", start=str(start), end=str(end))
-    for address in range(start, end + 1):
-        cell = xml.SubElement(root, "cell", address=str(address))
-        cell.text = str(memory.read(address))
-    xml.indent(root)
+    """Пишет XML по ячейкам от start до end включительно."""
     path.parent.mkdir(parents=True, exist_ok=True)
-    xml.ElementTree(root).write(path, encoding="utf-8", xml_declaration=True)
+    with path.open("w", encoding="utf-8", newline="\n") as output:
+        output.write('<?xml version="1.0" encoding="utf-8"?>\n')
+        output.write(f'<memory start="{start}" end="{end}">\n')
+        for address in range(start, end + 1):
+            value = memory.read(address)
+            output.write(f'  <cell address="{address}">{value}</cell>\n')
+        output.write("</memory>\n")
