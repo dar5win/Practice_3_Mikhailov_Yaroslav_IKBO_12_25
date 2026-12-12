@@ -40,3 +40,12 @@ python -m src.main run --input output/copy.bin --output output/copy.xml --range 
 
 Команда run принимает бинарный вход, путь к XML и границы дампа включительно.
 В адресах 300–302 должны получиться 15, 32 и 131071.
+
+## Проверка побитового И
+
+```powershell
+python -m src.main assemble --input examples/and.asm --output output/and.bin
+python -m src.main run --input output/and.bin --output output/and.xml --range 400 400
+```
+
+Команда сохраняет результат `13 & 10 = 8` в ячейку 400.

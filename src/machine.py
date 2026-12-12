@@ -1,7 +1,7 @@
 """Цикл интерпретации и регистры УВМ."""
 
 from .encoding import INSTRUCTION_SIZE, decode
-from .instruction import LOAD, READ, REGISTER_BITS, WRITE
+from .instruction import AND, LOAD, READ, REGISTER_BITS, WRITE
 from .memory import MEMORY_SIZE, Memory
 
 
@@ -19,13 +19,16 @@ class Machine:
 
     def run(self):
         """Извлекает из памяти, декодирует и выполняет каждую команду."""
-        handlers = {LOAD: self.load, READ: self.read, WRITE: self.write}
+        handlers = {
+            LOAD: self.load,
+            READ: self.read,
+            WRITE: self.write,
+            AND: self.bitwise_and,
+        }
         for address in range(0, self.program_size, INSTRUCTION_SIZE):
             try:
                 encoded = self.memory.fetch(address, INSTRUCTION_SIZE)
                 command = decode(encoded)
-                if command.opcode not in handlers:
-                    raise ValueError("Операция пока не реализована")
                 handlers[command.opcode](command)
             except ValueError as error:
                 message = f"Адрес команды {address}: {error}"
@@ -43,3 +46,7 @@ class Machine:
         """Записывает регистр C по адресу из регистра B."""
         address = self.registers[command.b]
         self.memory.write(address, self.registers[command.c])
+
+    def bitwise_and(self, command):
+        """Выполняет побитовое И регистров B и C с результатом в B."""
+        self.registers[command.b] &= self.registers[command.c]
