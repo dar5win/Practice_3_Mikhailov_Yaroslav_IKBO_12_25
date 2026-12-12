@@ -20,10 +20,9 @@
 Нужен Python 3.10 или новее. Из корня проекта в терминале:
 
 ```powershell
-python -m src.main --input examples/spec.asm --output output/spec.bin --test
+python -m src.main --input examples/spec.asm --output output/spec.bin --fields --test
 python -m unittest discover -s tests -v
 ```
 
-`--input` задаёт исходник, `--output` резервирует путь для бинарника
-в следующем этапе. `--test` печатает поля четырёх команд из методички.
+`--input` задаёт исходник, `--output` задаёт путь для бинарника. `--test` печатает байты, а --fields печатает поля четырёх команд из методички.
 Скрипт `run.sh` принимает те же параметры.
